@@ -1,5 +1,9 @@
 import * as THREE from "three";
 
+/* ==========================================
+   NEXORA — ARCHITECTURAL SCULPTURE ENGINE
+========================================== */
+
 const container = document.getElementById("scene-container");
 
 if (container) {
@@ -7,21 +11,21 @@ if (container) {
     const scene = new THREE.Scene();
 
     const camera = new THREE.PerspectiveCamera(
-      45,
+      38,
       container.clientWidth / container.clientHeight,
       0.1,
       100
     );
 
-    camera.position.z = 6;
+    camera.position.set(0, 0.15, 7);
 
     const renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      alpha: true
+      alpha: true,
+      antialias: true
     });
 
     renderer.setPixelRatio(
-      Math.min(window.devicePixelRatio, 1.75)
+      Math.min(window.devicePixelRatio, 1.5)
     );
 
     renderer.setSize(
@@ -30,220 +34,200 @@ if (container) {
     );
 
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.2;
+
+    renderer.domElement.style.display = "block";
     renderer.domElement.style.touchAction = "none";
 
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
 
-    // MAIN 3D GROUP
-    const universe = new THREE.Group();
-    scene.add(universe);
+    // SCULPTURE GROUP
+    const sculpture = new THREE.Group();
+    scene.add(sculpture);
 
-    // METALLIC CORE
-    const coreGeometry =
-      new THREE.IcosahedronGeometry(1.15, 2);
+    // MATERIALS
+    const limestone = new THREE.MeshStandardMaterial({
+      color: 0xc3b9a7,
+      roughness: 0.55,
+      metalness: 0.08
+    });
 
-    const coreMaterial =
-      new THREE.MeshStandardMaterial({
-        color: 0x506cff,
-        metalness: 0.9,
-        roughness: 0.18,
-        flatShading: true,
-        emissive: 0x142b91,
-        emissiveIntensity: 0.7
-      });
+    const darkStone = new THREE.MeshStandardMaterial({
+      color: 0x55534d,
+      roughness: 0.48,
+      metalness: 0.16
+    });
 
-    const core = new THREE.Mesh(
-      coreGeometry,
-      coreMaterial
-    );
+    const bronze = new THREE.MeshStandardMaterial({
+      color: 0x997b55,
+      roughness: 0.34,
+      metalness: 0.7
+    });
 
-    universe.add(core);
-
-    // WIREFRAME SHELL
-    const shell = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(1.24, 2),
-      new THREE.MeshBasicMaterial({
-        color: 0x62eaff,
-        wireframe: true,
-        transparent: true,
-        opacity: 0.5
-      })
-    );
-
-    universe.add(shell);
-
-    // ORBITAL RINGS
-    const ringMaterial =
-      new THREE.MeshBasicMaterial({
-        color: 0x62dfff,
-        transparent: true,
-        opacity: 0.85
-      });
-
-    const ring1 = new THREE.Mesh(
-      new THREE.TorusGeometry(1.75, 0.012, 12, 120),
-      ringMaterial
-    );
-
-    ring1.rotation.x = 1.0;
-    ring1.rotation.y = 0.35;
-    universe.add(ring1);
-
-    const ring2 = new THREE.Mesh(
-      new THREE.TorusGeometry(2.0, 0.009, 12, 120),
-      new THREE.MeshBasicMaterial({
-        color: 0x6677ff,
-        transparent: true,
-        opacity: 0.65
-      })
-    );
-
-    ring2.rotation.x = -0.8;
-    ring2.rotation.y = -0.5;
-    universe.add(ring2);
-
-    // ORBITING SATELLITES
-    const satellites = [];
-
-    for (let i = 0; i < 3; i++) {
-      const satellite = new THREE.Mesh(
-        new THREE.SphereGeometry(0.075, 20, 20),
-        new THREE.MeshStandardMaterial({
-          color: 0x8af5ff,
-          emissive: 0x1b9cff,
-          emissiveIntensity: 2,
-          metalness: 0.7,
-          roughness: 0.15
-        })
+    // ARCHITECTURAL CURVE BUILDER
+    function createArch(points, radius, material) {
+      const curve = new THREE.CatmullRomCurve3(
+        points.map(
+          p => new THREE.Vector3(p[0], p[1], p[2])
+        )
       );
 
-      universe.add(satellite);
-      satellites.push(satellite);
+      const geometry = new THREE.TubeGeometry(
+        curve,
+        140,
+        radius,
+        20,
+        false
+      );
+
+      const mesh = new THREE.Mesh(
+        geometry,
+        material
+      );
+
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+
+      sculpture.add(mesh);
+      return mesh;
     }
+
+    // MAIN LIMESTONE ARCH
+    createArch([
+      [-1.25, -1.05, 0],
+      [-1.35, -0.2, 0.1],
+      [-1.0, 0.7, 0.2],
+      [-0.35, 1.15, 0.1],
+      [0.35, 1.12, -0.1],
+      [1.0, 0.6, -0.15],
+      [1.3, -0.35, 0],
+      [1.2, -1.05, 0.1]
+    ], 0.15, limestone);
+
+    // SECOND INTERLOCKING ARCH
+    createArch([
+      [-0.95, -1.0, 0.45],
+      [-0.65, -0.2, 0.6],
+      [-0.4, 0.55, 0.65],
+      [0.2, 0.9, 0.6],
+      [0.85, 0.5, 0.45],
+      [1.0, -0.25, 0.35],
+      [0.7, -1.0, 0.35]
+    ], 0.105, darkStone);
+
+    // BRONZE ARCH DETAIL
+    createArch([
+      [-1.0, -0.95, -0.4],
+      [-0.9, -0.15, -0.45],
+      [-0.45, 0.6, -0.4],
+      [0.2, 0.82, -0.35],
+      [0.75, 0.35, -0.3],
+      [0.85, -0.3, -0.35],
+      [0.65, -0.95, -0.4]
+    ], 0.035, bronze);
+
+    // ARCHITECTURAL BASE
+    const base = new THREE.Mesh(
+      new THREE.CylinderGeometry(
+        1.05, 1.1, 0.15, 96
+      ),
+      darkStone
+    );
+
+    base.position.y = -1.15;
+    base.scale.z = 0.65;
+    base.receiveShadow = true;
+    sculpture.add(base);
+
+    // TOP PLINTH
+    const topBase = new THREE.Mesh(
+      new THREE.CylinderGeometry(
+        0.88, 0.92, 0.07, 96
+      ),
+      bronze
+    );
+
+    topBase.position.y = -1.035;
+    topBase.scale.z = 0.65;
+    sculpture.add(topBase);
 
     // LIGHTING
     scene.add(
-      new THREE.AmbientLight(0x829bff, 1.5)
+      new THREE.HemisphereLight(
+        0xf4eee1,
+        0x777064,
+        2.0
+      )
     );
 
-    const blueLight = new THREE.PointLight(
-      0x4169ff, 35, 12
+    const keyLight = new THREE.DirectionalLight(
+      0xfff0d9,
+      4.0
     );
 
-    blueLight.position.set(3, 3, 4);
-    scene.add(blueLight);
+    keyLight.position.set(-3, 5, 5);
+    scene.add(keyLight);
 
-    const cyanLight = new THREE.PointLight(
-      0x45eaff, 25, 12
+    const fillLight = new THREE.DirectionalLight(
+      0xffffff,
+      2.2
     );
 
-    cyanLight.position.set(-3, -2, 3);
-    scene.add(cyanLight);
+    fillLight.position.set(4, 2, 3);
+    scene.add(fillLight);
 
-    const backLight = new THREE.PointLight(
-      0x7655ff, 30, 10
+    const rimLight = new THREE.DirectionalLight(
+      0xb6c0d0,
+      2.0
     );
 
-    backLight.position.set(0, 3, -3);
-    scene.add(backLight);
+    rimLight.position.set(0, 3, -5);
+    scene.add(rimLight);
 
-    // PARTICLE UNIVERSE
-    const particleCount = 1100;
-    const positions = new Float32Array(
-      particleCount * 3
-    );
+    // INITIAL POSITION
+    sculpture.position.y = 0.05;
+    sculpture.scale.setScalar(0.92);
 
-    for (let i = 0; i < particleCount; i++) {
-      const radius = 2.3 + Math.random() * 2.2;
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(
-        Math.random() * 2 - 1
-      );
-
-      positions[i * 3] =
-        radius * Math.sin(phi) * Math.cos(theta);
-
-      positions[i * 3 + 1] =
-        radius * Math.sin(phi) * Math.sin(theta);
-
-      positions[i * 3 + 2] =
-        radius * Math.cos(phi);
-    }
-
-    const particleGeometry =
-      new THREE.BufferGeometry();
-
-    particleGeometry.setAttribute(
-      "position",
-      new THREE.BufferAttribute(positions, 3)
-    );
-
-    const particles = new THREE.Points(
-      particleGeometry,
-      new THREE.PointsMaterial({
-        color: 0x8bdfff,
-        size: 0.035,
-        transparent: true,
-        opacity: 0.9,
-        sizeAttenuation: true
-      })
-    );
-
-    scene.add(particles);
-
-    // INTERACTION
+    // POINTER INTERACTION
     let dragging = false;
     let lastX = 0;
     let lastY = 0;
 
-    let velocityX = 0;
-    let velocityY = 0;
+    let rotationVelocityX = 0;
+    let rotationVelocityY = 0;
 
-    renderer.domElement.addEventListener(
-      "pointerdown",
-      (event) => {
-        dragging = true;
-        lastX = event.clientX;
-        lastY = event.clientY;
+    const canvas = renderer.domElement;
 
-        renderer.domElement.setPointerCapture(
-          event.pointerId
-        );
-      }
-    );
+    canvas.addEventListener("pointerdown", event => {
+      dragging = true;
+      lastX = event.clientX;
+      lastY = event.clientY;
 
-    renderer.domElement.addEventListener(
-      "pointermove",
-      (event) => {
-        if (!dragging) return;
+      canvas.setPointerCapture(event.pointerId);
+    });
 
-        const deltaX = event.clientX - lastX;
-        const deltaY = event.clientY - lastY;
+    canvas.addEventListener("pointermove", event => {
+      if (!dragging) return;
 
-        velocityY = deltaX * 0.008;
-        velocityX = deltaY * 0.008;
+      const dx = event.clientX - lastX;
+      const dy = event.clientY - lastY;
 
-        lastX = event.clientX;
-        lastY = event.clientY;
-      }
-    );
+      rotationVelocityY = dx * 0.014;
+      rotationVelocityX = dy * 0.014;
 
-    function stopDragging() {
+      lastX = event.clientX;
+      lastY = event.clientY;
+    });
+
+    function stopDrag() {
       dragging = false;
     }
 
-    renderer.domElement.addEventListener(
-      "pointerup", stopDragging
-    );
-
-    renderer.domElement.addEventListener(
-      "pointercancel", stopDragging
-    );
-
-    renderer.domElement.addEventListener(
-      "lostpointercapture", stopDragging
-    );
+    canvas.addEventListener("pointerup", stopDrag);
+    canvas.addEventListener("pointercancel", stopDrag);
+    canvas.addEventListener("lostpointercapture", stopDrag);
 
     // RESIZE
     function resize() {
@@ -266,43 +250,23 @@ if (container) {
     function animate() {
       requestAnimationFrame(animate);
 
-      const t = clock.getElapsedTime();
+      const time = clock.getElapsedTime();
+
+      // Gentle automatic movement
+      sculpture.rotation.y += 0.0012;
+
+      // Drag inertia
+      sculpture.rotation.y += rotationVelocityY;
+      sculpture.rotation.x += rotationVelocityX;
 
       if (!dragging) {
-        velocityX *= 0.96;
-        velocityY *= 0.96;
+        rotationVelocityX *= 0.94;
+        rotationVelocityY *= 0.94;
       }
 
-      universe.rotation.x += velocityX;
-      universe.rotation.y += velocityY;
-
-      universe.rotation.y += 0.003;
-
-      core.rotation.x += 0.002;
-      core.rotation.y += 0.004;
-
-      shell.rotation.x -= 0.002;
-      shell.rotation.y += 0.003;
-
-      ring1.rotation.z += 0.003;
-      ring2.rotation.x += 0.002;
-
-      particles.rotation.y += 0.0008;
-
-      // SATELLITE ORBITS
-      satellites.forEach((satellite, i) => {
-        const angle = t * 0.65 + i * 2.1;
-
-        satellite.position.set(
-          Math.cos(angle) * 1.8,
-          Math.sin(angle * 1.2) * 0.7,
-          Math.sin(angle) * 1.8
-        );
-      });
-
-      // PULSING LIGHT
-      blueLight.intensity =
-        28 + Math.sin(t * 2) * 7;
+      // Subtle floating motion
+      sculpture.position.y =
+        0.05 + Math.sin(time * 0.6) * 0.035;
 
       renderer.render(scene, camera);
     }
@@ -310,23 +274,20 @@ if (container) {
     animate();
 
   } catch (error) {
-    console.error("NEXORA 3D error:", error);
+    console.error("NEXORA sculpture error:", error);
+
     container.innerHTML =
       '<div class="scene-fallback"><div class="fallback-orb"></div></div>';
   }
 }
 
 // MOBILE NAVIGATION
-const menuToggle =
-  document.getElementById("menuToggle");
-
-const navLinks =
-  document.getElementById("navLinks");
+const menuToggle = document.getElementById("menuToggle");
+const navLinks = document.getElementById("navLinks");
 
 if (menuToggle && navLinks) {
   menuToggle.addEventListener("click", () => {
-    const active =
-      navLinks.classList.toggle("active");
+    const active = navLinks.classList.toggle("active");
 
     menuToggle.setAttribute(
       "aria-expanded",
@@ -337,8 +298,10 @@ if (menuToggle && navLinks) {
   navLinks.querySelectorAll("a").forEach(link => {
     link.addEventListener("click", () => {
       navLinks.classList.remove("active");
+
       menuToggle.setAttribute(
-        "aria-expanded", "false"
+        "aria-expanded",
+        "false"
       );
     });
   });
