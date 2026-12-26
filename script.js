@@ -1,295 +1,322 @@
 import * as THREE from "three";
 
-/* =========================================
-   NEXORA — 3D EXPERIENCE
-========================================= */
-
 const container = document.getElementById("scene-container");
 
 if (container) {
+  try {
+    const scene = new THREE.Scene();
 
-  // Scene
-  const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(
+      45,
+      container.clientWidth / container.clientHeight,
+      0.1,
+      100
+    );
 
-  // Camera
-  const camera = new THREE.PerspectiveCamera(
-    45,
-    container.clientWidth / container.clientHeight,
-    0.1,
-    100
-  );
+    camera.position.z = 6;
 
-  camera.position.set(0, 0, 5);
-
-  // Renderer
-  const renderer = new THREE.WebGLRenderer({
-    antialias: true,
-    alpha: true
-  });
-
-  renderer.setPixelRatio(
-    Math.min(window.devicePixelRatio, 2)
-  );
-
-  renderer.setSize(
-    container.clientWidth,
-    container.clientHeight
-  );
-
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-
-  container.innerHTML = "";
-  container.appendChild(renderer.domElement);
-
-  /* =========================
-     MAIN 3D OBJECT
-  ========================= */
-
-  const geometry = new THREE.IcosahedronGeometry(1.45, 4);
-
-  const material = new THREE.MeshStandardMaterial({
-    color: 0x536dff,
-    metalness: 0.75,
-    roughness: 0.22,
-    emissive: 0x111d66,
-    emissiveIntensity: 0.45
-  });
-
-  const orb = new THREE.Mesh(
-    geometry,
-    material
-  );
-
-  scene.add(orb);
-
-  /* =========================
-     WIREFRAME SHELL
-  ========================= */
-
-  const wireGeometry =
-    new THREE.IcosahedronGeometry(1.55, 2);
-
-  const wireMaterial =
-    new THREE.MeshBasicMaterial({
-      color: 0x61e8ff,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.16
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true
     });
 
-  const wire =
-    new THREE.Mesh(wireGeometry, wireMaterial);
-
-  scene.add(wire);
-
-  /* =========================
-     LIGHTING
-  ========================= */
-
-  const ambientLight =
-    new THREE.AmbientLight(0x7080ff, 1.1);
-
-  scene.add(ambientLight);
-
-  const blueLight =
-    new THREE.PointLight(
-      0x4169ff,
-      18,
-      8
+    renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio, 1.75)
     );
-
-  blueLight.position.set(3, 2, 4);
-  scene.add(blueLight);
-
-  const cyanLight =
-    new THREE.PointLight(
-      0x45eaff,
-      12,
-      7
-    );
-
-  cyanLight.position.set(-3, -2, 3);
-  scene.add(cyanLight);
-
-  /* =========================
-     PARTICLE FIELD
-  ========================= */
-
-  const particleCount = 700;
-
-  const positions =
-    new Float32Array(particleCount * 3);
-
-  for (let i = 0; i < particleCount; i++) {
-
-    const radius =
-      2.5 + Math.random() * 2.5;
-
-    const theta =
-      Math.random() * Math.PI * 2;
-
-    const phi =
-      Math.acos(
-        (Math.random() * 2) - 1
-      );
-
-    positions[i * 3] =
-      radius *
-      Math.sin(phi) *
-      Math.cos(theta);
-
-    positions[i * 3 + 1] =
-      radius *
-      Math.sin(phi) *
-      Math.sin(theta);
-
-    positions[i * 3 + 2] =
-      radius *
-      Math.cos(phi);
-  }
-
-  const particleGeometry =
-    new THREE.BufferGeometry();
-
-  particleGeometry.setAttribute(
-    "position",
-    new THREE.BufferAttribute(
-      positions,
-      3
-    )
-  );
-
-  const particleMaterial =
-    new THREE.PointsMaterial({
-      color: 0x7fdfff,
-      size: 0.018,
-      transparent: true,
-      opacity: 0.75
-    });
-
-  const particles =
-    new THREE.Points(
-      particleGeometry,
-      particleMaterial
-    );
-
-  scene.add(particles);
-
-  /* =========================
-     MOUSE / TOUCH
-  ========================= */
-
-  const pointer = {
-    x: 0,
-    y: 0
-  };
-
-  window.addEventListener(
-    "pointermove",
-    (event) => {
-
-      pointer.x =
-        (event.clientX / window.innerWidth) * 2 - 1;
-
-      pointer.y =
-        -(event.clientY / window.innerHeight) * 2 + 1;
-    }
-  );
-
-  /* =========================
-     RESIZE
-  ========================= */
-
-  function resize() {
-
-    const width =
-      container.clientWidth;
-
-    const height =
-      container.clientHeight;
-
-    if (!width || !height) return;
-
-    camera.aspect =
-      width / height;
-
-    camera.updateProjectionMatrix();
 
     renderer.setSize(
-      width,
-      height
+      container.clientWidth,
+      container.clientHeight
     );
-  }
 
-  window.addEventListener(
-    "resize",
-    resize
-  );
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.domElement.style.touchAction = "none";
 
-  resize();
+    container.innerHTML = "";
+    container.appendChild(renderer.domElement);
 
-  /* =========================
-     ANIMATION
-  ========================= */
+    // MAIN 3D GROUP
+    const universe = new THREE.Group();
+    scene.add(universe);
 
-  const clock =
-    new THREE.Clock();
+    // METALLIC CORE
+    const coreGeometry =
+      new THREE.IcosahedronGeometry(1.15, 2);
 
-  function animate() {
+    const coreMaterial =
+      new THREE.MeshStandardMaterial({
+        color: 0x506cff,
+        metalness: 0.9,
+        roughness: 0.18,
+        flatShading: true,
+        emissive: 0x142b91,
+        emissiveIntensity: 0.7
+      });
 
-    requestAnimationFrame(animate);
-
-    const elapsed =
-      clock.getElapsedTime();
-
-    // Main object
-    orb.rotation.x =
-      elapsed * 0.12 +
-      pointer.y * 0.15;
-
-    orb.rotation.y =
-      elapsed * 0.18 +
-      pointer.x * 0.25;
-
-    // Wireframe
-    wire.rotation.x =
-      -elapsed * 0.08;
-
-    wire.rotation.y =
-      -elapsed * 0.12;
-
-    // Particle universe
-    particles.rotation.y =
-      elapsed * 0.025;
-
-    particles.rotation.x =
-      Math.sin(elapsed * 0.15) * 0.08;
-
-    // Gentle camera movement
-    camera.position.x +=
-      ((pointer.x * 0.25) -
-      camera.position.x) * 0.025;
-
-    camera.position.y +=
-      ((pointer.y * 0.18) -
-      camera.position.y) * 0.025;
-
-    camera.lookAt(0, 0, 0);
-
-    renderer.render(
-      scene,
-      camera
+    const core = new THREE.Mesh(
+      coreGeometry,
+      coreMaterial
     );
-  }
 
-  animate();
+    universe.add(core);
+
+    // WIREFRAME SHELL
+    const shell = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(1.24, 2),
+      new THREE.MeshBasicMaterial({
+        color: 0x62eaff,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.5
+      })
+    );
+
+    universe.add(shell);
+
+    // ORBITAL RINGS
+    const ringMaterial =
+      new THREE.MeshBasicMaterial({
+        color: 0x62dfff,
+        transparent: true,
+        opacity: 0.85
+      });
+
+    const ring1 = new THREE.Mesh(
+      new THREE.TorusGeometry(1.75, 0.012, 12, 120),
+      ringMaterial
+    );
+
+    ring1.rotation.x = 1.0;
+    ring1.rotation.y = 0.35;
+    universe.add(ring1);
+
+    const ring2 = new THREE.Mesh(
+      new THREE.TorusGeometry(2.0, 0.009, 12, 120),
+      new THREE.MeshBasicMaterial({
+        color: 0x6677ff,
+        transparent: true,
+        opacity: 0.65
+      })
+    );
+
+    ring2.rotation.x = -0.8;
+    ring2.rotation.y = -0.5;
+    universe.add(ring2);
+
+    // ORBITING SATELLITES
+    const satellites = [];
+
+    for (let i = 0; i < 3; i++) {
+      const satellite = new THREE.Mesh(
+        new THREE.SphereGeometry(0.075, 20, 20),
+        new THREE.MeshStandardMaterial({
+          color: 0x8af5ff,
+          emissive: 0x1b9cff,
+          emissiveIntensity: 2,
+          metalness: 0.7,
+          roughness: 0.15
+        })
+      );
+
+      universe.add(satellite);
+      satellites.push(satellite);
+    }
+
+    // LIGHTING
+    scene.add(
+      new THREE.AmbientLight(0x829bff, 1.5)
+    );
+
+    const blueLight = new THREE.PointLight(
+      0x4169ff, 35, 12
+    );
+
+    blueLight.position.set(3, 3, 4);
+    scene.add(blueLight);
+
+    const cyanLight = new THREE.PointLight(
+      0x45eaff, 25, 12
+    );
+
+    cyanLight.position.set(-3, -2, 3);
+    scene.add(cyanLight);
+
+    const backLight = new THREE.PointLight(
+      0x7655ff, 30, 10
+    );
+
+    backLight.position.set(0, 3, -3);
+    scene.add(backLight);
+
+    // PARTICLE UNIVERSE
+    const particleCount = 1100;
+    const positions = new Float32Array(
+      particleCount * 3
+    );
+
+    for (let i = 0; i < particleCount; i++) {
+      const radius = 2.3 + Math.random() * 2.2;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(
+        Math.random() * 2 - 1
+      );
+
+      positions[i * 3] =
+        radius * Math.sin(phi) * Math.cos(theta);
+
+      positions[i * 3 + 1] =
+        radius * Math.sin(phi) * Math.sin(theta);
+
+      positions[i * 3 + 2] =
+        radius * Math.cos(phi);
+    }
+
+    const particleGeometry =
+      new THREE.BufferGeometry();
+
+    particleGeometry.setAttribute(
+      "position",
+      new THREE.BufferAttribute(positions, 3)
+    );
+
+    const particles = new THREE.Points(
+      particleGeometry,
+      new THREE.PointsMaterial({
+        color: 0x8bdfff,
+        size: 0.035,
+        transparent: true,
+        opacity: 0.9,
+        sizeAttenuation: true
+      })
+    );
+
+    scene.add(particles);
+
+    // INTERACTION
+    let dragging = false;
+    let lastX = 0;
+    let lastY = 0;
+
+    let velocityX = 0;
+    let velocityY = 0;
+
+    renderer.domElement.addEventListener(
+      "pointerdown",
+      (event) => {
+        dragging = true;
+        lastX = event.clientX;
+        lastY = event.clientY;
+
+        renderer.domElement.setPointerCapture(
+          event.pointerId
+        );
+      }
+    );
+
+    renderer.domElement.addEventListener(
+      "pointermove",
+      (event) => {
+        if (!dragging) return;
+
+        const deltaX = event.clientX - lastX;
+        const deltaY = event.clientY - lastY;
+
+        velocityY = deltaX * 0.008;
+        velocityX = deltaY * 0.008;
+
+        lastX = event.clientX;
+        lastY = event.clientY;
+      }
+    );
+
+    function stopDragging() {
+      dragging = false;
+    }
+
+    renderer.domElement.addEventListener(
+      "pointerup", stopDragging
+    );
+
+    renderer.domElement.addEventListener(
+      "pointercancel", stopDragging
+    );
+
+    renderer.domElement.addEventListener(
+      "lostpointercapture", stopDragging
+    );
+
+    // RESIZE
+    function resize() {
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+
+      if (!width || !height) return;
+
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+
+      renderer.setSize(width, height);
+    }
+
+    window.addEventListener("resize", resize);
+
+    // ANIMATION
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const t = clock.getElapsedTime();
+
+      if (!dragging) {
+        velocityX *= 0.96;
+        velocityY *= 0.96;
+      }
+
+      universe.rotation.x += velocityX;
+      universe.rotation.y += velocityY;
+
+      universe.rotation.y += 0.003;
+
+      core.rotation.x += 0.002;
+      core.rotation.y += 0.004;
+
+      shell.rotation.x -= 0.002;
+      shell.rotation.y += 0.003;
+
+      ring1.rotation.z += 0.003;
+      ring2.rotation.x += 0.002;
+
+      particles.rotation.y += 0.0008;
+
+      // SATELLITE ORBITS
+      satellites.forEach((satellite, i) => {
+        const angle = t * 0.65 + i * 2.1;
+
+        satellite.position.set(
+          Math.cos(angle) * 1.8,
+          Math.sin(angle * 1.2) * 0.7,
+          Math.sin(angle) * 1.8
+        );
+      });
+
+      // PULSING LIGHT
+      blueLight.intensity =
+        28 + Math.sin(t * 2) * 7;
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+  } catch (error) {
+    console.error("NEXORA 3D error:", error);
+    container.innerHTML =
+      '<div class="scene-fallback"><div class="fallback-orb"></div></div>';
+  }
 }
 
-
-/* =========================================
-   MOBILE NAVIGATION
-========================================= */
-
+// MOBILE NAVIGATION
 const menuToggle =
   document.getElementById("menuToggle");
 
@@ -297,36 +324,22 @@ const navLinks =
   document.getElementById("navLinks");
 
 if (menuToggle && navLinks) {
+  menuToggle.addEventListener("click", () => {
+    const active =
+      navLinks.classList.toggle("active");
 
-  menuToggle.addEventListener(
-    "click",
-    () => {
+    menuToggle.setAttribute(
+      "aria-expanded",
+      String(active)
+    );
+  });
 
-      const active =
-        navLinks.classList.toggle("active");
-
+  navLinks.querySelectorAll("a").forEach(link => {
+    link.addEventListener("click", () => {
+      navLinks.classList.remove("active");
       menuToggle.setAttribute(
-        "aria-expanded",
-        active
+        "aria-expanded", "false"
       );
-    }
-  );
-
-  navLinks
-    .querySelectorAll("a")
-    .forEach((link) => {
-
-      link.addEventListener(
-        "click",
-        () => {
-          navLinks.classList.remove("active");
-
-          menuToggle.setAttribute(
-            "aria-expanded",
-            "false"
-          );
-        }
-      );
-
     });
+  });
 }
